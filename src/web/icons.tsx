@@ -19,6 +19,7 @@ const paths: Record<string, string> = {
     idea: 'M9 21h6M9 17v-2a6 6 0 1 1 6 0v2H9Z',
     globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18',
     plus: 'M12 5v14M5 12h14',
+    code: 'm8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18',
 };
 export function Icon({
     name,

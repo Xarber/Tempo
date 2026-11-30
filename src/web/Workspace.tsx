@@ -12,6 +12,7 @@ import {
 } from '../core/tempo';
 import { clock, newID, useTempo, type TempoStore } from '../core/use-tempo';
 import { Brand, Icon } from './icons';
+import Introduction from './Introduction';
 const sections = [
     ['Focus', 'focus'],
     ['Projects', 'projects'],
@@ -50,9 +51,11 @@ function Heading({ title, subtitle }: { title: string; subtitle: string }) {
 export default function Workspace({
     qa,
     onAbout,
+    visible,
 }: {
     qa: boolean;
     onAbout: (event: MouseEvent<HTMLAnchorElement>) => void;
+    visible: boolean;
 }) {
     const store = useTempo(qa);
     const { state, error, setError, ready, mutate } = store;
@@ -61,6 +64,31 @@ export default function Workspace({
     const [taps, setTaps] = useState(0);
     const [reflection, setReflection] = useState<string | undefined>(undefined);
     const [imported, setImported] = useState<State | undefined>(undefined);
+    const introductionKey = qa ? 'tempo.qa.introduction' : 'tempo.introduction';
+    const [introductionDismissed, setIntroductionDismissed] = useState<boolean>();
+    const [replayIntroduction, setReplayIntroduction] = useState(false);
+    useEffect(() => {
+        try {
+            setIntroductionDismissed(localStorage.getItem(introductionKey) === '1');
+        } catch {
+            setIntroductionDismissed(false);
+        }
+    }, [introductionKey]);
+    function dismissIntroduction() {
+        setIntroductionDismissed(true);
+        setReplayIntroduction(false);
+        try {
+            localStorage.setItem(introductionKey, '1');
+        } catch {
+            // The current visit can continue even when browser storage is unavailable.
+        }
+    }
+    const showIntroduction = visible && (
+        replayIntroduction || (
+            ready && introductionDismissed === false &&
+            !active(state) && !reflection && !imported
+        )
+    );
     const developerTools =
         process.env.EXPO_PUBLIC_TEMPO_DEPLOYMENT !== 'xcenter';
     const developer = developerTools && developerUntil > Date.now();
@@ -302,6 +330,12 @@ export default function Workspace({
                                 <h2>
                                     <Icon name="idea" /> What’s new · 0.1.0
                                 </h2>
+                                <button
+                                    className="quiet"
+                                    onClick={() => setReplayIntroduction(true)}
+                                >
+                                    <Icon name="play" size={17} /> Replay introduction
+                                </button>
                                 <p>
                                     <Icon name="globe" /> Local-first web
                                     workspace and installable PWA.
@@ -375,6 +409,7 @@ export default function Workspace({
                     <span>Tempo Web 0.1.0</span>
                 </footer>
             </main>
+            {showIntroduction && <Introduction onDismiss={dismissIntroduction} />}
             {reflection && (
                 <Reflection
                     store={store}

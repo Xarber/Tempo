@@ -2,10 +2,14 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import Workspace from '../web/Workspace';
 import { Brand, Icon } from '../web/icons';
+import Installation from '../web/Installation';
+import { repository } from '../web/releases';
 function Landing({
     open,
+    visible,
 }: {
     open: (event: MouseEvent<HTMLAnchorElement>) => void;
+    visible: boolean;
 }) {
     return (
         <div className="landing">
@@ -184,6 +188,15 @@ function Landing({
                         <a href="/docs/MACOS.md">macOS documentation ↗</a>
                     </article>
                 </section>
+                <section className="platforms" aria-labelledby="installation-title">
+                    <div>
+                        <h2 id="installation-title">Install Tempo</h2>
+                        <a className="text-link" href={repository}>
+                            <Icon name="code" size={18} /> View source on GitHub
+                        </a>
+                    </div>
+                    <Installation visible={visible} />
+                </section>
                 <section className="last-call">
                     <span className="eyebrow">
                         NO PRESSURE. JUST POSSIBILITY.
@@ -264,12 +277,14 @@ export default function WebEntry() {
     return (
         <>
             <div hidden={showApp}>
-                <Landing open={(event) => navigate(true, event)} />
+                <Landing open={(event) => navigate(true, event)} visible={!showApp} />
             </div>
             {mounted && (
                 <div hidden={!showApp}>
                     <Workspace
+                        key={String(qa)}
                         qa={qa}
+                        visible={showApp}
                         onAbout={(event) => navigate(false, event)}
                     />
                 </div>

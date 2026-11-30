@@ -3,6 +3,8 @@
 ## 0.1.0 — Unreleased
 
 ### Added
+- First-run web introduction with skip and replay from Settings.
+- Landing-page web installation controls and stable GitHub package discovery.
 - Optional automatic focus/break progression with explicit long-break behavior.
 - Live intention/project/task changes with segment-level attribution and revision history.
 - Self-reported interruption logging with optional pause.

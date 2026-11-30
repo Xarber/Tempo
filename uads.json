@@ -24,7 +24,7 @@
   },
   "features": {
     "pwa": "implemented",
-    "onboarding": "pending",
+    "onboarding": "partial",
     "screenshotRendering": "pending",
     "sampleData": "partial",
     "developerOptions": "partial",

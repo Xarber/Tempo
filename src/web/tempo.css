@@ -47,6 +47,89 @@ body {
 [hidden] {
     display: none !important;
 }
+.introduction {
+    width: min(33rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    color: var(--ink);
+    background: var(--panel);
+    box-shadow: 0 1.5rem 6rem #18162455;
+    overscroll-behavior: contain;
+}
+.introduction::backdrop {
+    background: #181624a0;
+}
+.introduction-inner {
+    padding: clamp(1rem, 4vw, 2rem);
+}
+.introduction header,
+.introduction footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.introduction footer {
+    justify-content: flex-end;
+}
+.introduction-step {
+    padding-block: clamp(1rem, 5vh, 2.5rem);
+}
+.introduction-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    color: var(--accent);
+    background: var(--soft);
+}
+.introduction-progress {
+    margin-bottom: 0.35rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+.introduction h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2.125rem);
+    line-height: 1.15;
+}
+.introduction-step p:last-child {
+    margin-bottom: 0;
+    color: var(--muted);
+}
+.installation {
+    grid-column: span 2;
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 0.75rem;
+}
+.installation p {
+    color: var(--muted);
+    margin-block: 0;
+}
+.installation .button {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+@media (max-width: 760px) {
+    .installation {
+        grid-column: auto;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .introduction-step {
+        animation: introduction-enter 180ms var(--ease-out) both;
+    }
+    @keyframes introduction-enter {
+        from { opacity: 0; transform: translateY(0.25rem); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
 a {
     color: var(--accent);
     text-underline-offset: 0.2em;

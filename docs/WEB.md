@@ -6,7 +6,9 @@ Run `npm ci` and `npm run build:web`. Run `node scripts/serve-web.mjs` and open 
 
 The browser stores focus, breaks, projects, tasks, reflections, history and ideas in IndexedDB. Expo mobile uses the shared TypeScript timer and a SQLite storage adapter. The Swift desktop app retains its own storage format. There is no cross-device synchronization. Browser backup import accepts Tempo Web archives and preserves existing IDs. A browser clock discontinuity can produce an estimated recovery.
 
-The production build generates a content-versioned service worker. On the first successful online load it prepares the offline shell. An update waits for the user before activation and reload. For installation, use the browser's install action or Add to Home Screen. Browser support differs. The production origin requires HTTPS. Localhost can be used for testing.
+The production build generates a content-versioned service worker. On the first successful online load it prepares the offline shell. An update waits for the user before activation and reload. The landing page offers the browser's install prompt when supported, with manual browser and Add to Home Screen instructions otherwise. It looks up the latest stable Tempo release on GitHub and only lists recognized packages from that release. An unsigned Android APK, an Android App Bundle and an iOS simulator package never appear as installable downloads. The production origin requires HTTPS. Localhost can be used for testing.
+
+The web introduction opens after the local workspace is ready and no timer is active. Finish it or choose Skip to remember your choice in the browser. Replay it from Settings. QA has its own acknowledgment and never writes ordinary onboarding state. The introduction currently uses text and icons. Platform-specific captures, screenshot rendering, native introductions and release acknowledgment are tracked in the active queue.
 
 Mobile currently exposes timer, break, pause/resume, finish and recent sessions. The web-only project, task, analytics and Ideas screens are absent from the mobile UI. Native package and device verification are separate from browser verification.
 
