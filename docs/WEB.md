@@ -13,3 +13,5 @@ The web introduction opens after the local workspace is ready and no timer is ac
 Mobile currently exposes timer, break, pause/resume, finish and recent sessions. The web-only project, task, analytics and Ideas screens are absent from the mobile UI. Native package and device verification are separate from browser verification.
 
 Official references: [Expo Router SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/router/), [Expo SQLite SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/), [Expo PWA guide](https://docs.expo.dev/guides/progressive-web-apps/).
+
+The custom Expo HTML document renders the SDK 58 server document's head and body nodes so the exported pages include their scripts and styles. The export script rejects a landing or focus page missing either.

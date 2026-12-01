@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { ScrollViewStyleReset } from 'expo-router/html';
+import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 export default function Root({ children }: PropsWithChildren) {
+    const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } =
+        useServerDocumentContext();
     return (
-        <html lang="en">
+        <html lang="en" {...htmlAttributes}>
             <head>
                 <meta charSet="utf-8" />
                 <title>Tempo — Make time for what matters</title>
@@ -29,8 +31,12 @@ export default function Root({ children }: PropsWithChildren) {
                     href="/icons/apple-touch-icon.png"
                 />
                 <ScrollViewStyleReset />
+                {headNodes}
             </head>
-            <body>{children}</body>
+            <body {...bodyAttributes}>
+                {children}
+                {bodyNodes}
+            </body>
         </html>
     );
 }

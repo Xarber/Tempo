@@ -20,6 +20,15 @@ const result = spawnSync(
 );
 if (result.status !== 0) process.exit(result.status ?? 1);
 
+for (const route of ['index', 'focus']) {
+    const html = readFileSync(join('dist', route + '.html'), 'utf8');
+    if (!/<script\b[^>]*\bsrc="[^"]+\.js"/.test(html) ||
+        !/<link\b[^>]*\brel="stylesheet"/.test(html)) {
+        console.error(`Tempo export is missing browser scripts or styles for ${route}.`);
+        process.exit(1);
+    }
+}
+
 mkdirSync('dist/docs', { recursive: true });
 for (const file of ['INDEX.md', 'MACOS.md', 'PRIVACY.md', 'WEB.md']) {
     cpSync(join('docs', file), join('dist/docs', file));
