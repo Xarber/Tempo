@@ -56,6 +56,8 @@ const outputFiles = readdirSync('dist', {
             entry.isFile() && !['sw.js', 'version.json'].includes(entry.name),
     )
     .map((entry) => join(entry.parentPath, entry.name).slice('dist'.length))
+    // The production host denies dot-prefixed paths, including Expo route metadata.
+    .filter((path) => !path.split('/').some((part) => part.startsWith('.')))
     .sort();
 const fingerprint = createHash('sha256');
 for (const path of outputFiles)

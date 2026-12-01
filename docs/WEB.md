@@ -14,4 +14,4 @@ Mobile currently exposes timer, break, pause/resume, finish and recent sessions.
 
 Official references: [Expo Router SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/router/), [Expo SQLite SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/), [Expo PWA guide](https://docs.expo.dev/guides/progressive-web-apps/).
 
-The custom Expo HTML document renders the SDK 58 server document's head and body nodes so the exported pages include their scripts and styles. The export script rejects a landing or focus page missing either.
+The custom Expo HTML document renders the SDK 58 server document's head and body nodes so the exported pages include their scripts and styles. The export script rejects a landing or focus page missing either. Service-worker precache excludes dot-prefixed build metadata because X-Center denies those paths.
