@@ -12,4 +12,4 @@ The web introduction opens after the local workspace is ready and no timer is ac
 
 Mobile currently exposes timer, break, pause/resume, finish and recent sessions. The web-only project, task, analytics and Ideas screens are absent from the mobile UI. Native package and device verification are separate from browser verification.
 
-Official references: [Expo Router SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/router/), [Expo SQLite SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/), [Expo PWA guide](https://docs.expo.dev/guides/progressive-web-apps/).
+Official references: [Expo Router SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/router/), [Expo SQLite SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/), [Expo PWA guide](https://docs.expo.dev/guides/progressive-web-apps/).
