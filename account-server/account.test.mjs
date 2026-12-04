@@ -83,3 +83,64 @@ test('rejects expired records and cannot recreate a removed session during renew
         assert.equal(store.update('removed', {token: 'new'}, Date.now() + 60_000), false);
     } finally { store.close(); }
 });
+
+test('preferences require consent and stay private with provider-managed revisions', async (t) => {
+    const store = openStore(':memory:', randomBytes(32));
+    const valid = 'a'.repeat(43);
+    const unconsented = 'b'.repeat(43);
+    const expires = Date.now() + 120_000;
+    store.insert(valid, { accessToken: 'account-a', accessExpires: expires, sync: true }, expires);
+    store.insert(unconsented, { accessToken: 'account-b', accessExpires: expires }, expires);
+    let record;
+    const failure = (status) => Object.assign(new Error(), { status });
+    const server = accountServer({
+        origin,
+        store,
+        clientId: 'tempo-test',
+        userRecords(clientId, token) {
+            assert.equal(clientId, 'tempo-test');
+            assert.equal(token, 'account-a');
+            return {
+                get(collection, id) {
+                    assert.deepEqual([collection, id], ['preferences', 'timer']);
+                    if (!record) throw failure(404);
+                    return record;
+                },
+                put(collection, id, body, { revision }) {
+                    assert.deepEqual([collection, id, body.public], ['preferences', 'timer', false]);
+                    assert.equal(Object.hasOwn(body.data, 'completed'), false);
+                    if (revision !== (record?.revision ?? 0)) throw failure(412);
+                    record = { data: body.data, revision: revision + 1 };
+                    return record;
+                },
+                delete(collection, id, { revision }) {
+                    assert.deepEqual([collection, id], ['preferences', 'timer']);
+                    if (revision !== record?.revision) throw failure(412);
+                    record = undefined;
+                },
+            };
+        },
+    }).listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => new Promise((resolve) => server.close(() => {
+        store.close();
+        resolve();
+    })));
+    const request = (id, method = 'GET', body, requestOrigin = origin) => fetch(
+        `http://127.0.0.1:${server.address().port}/api/account/preferences`, {
+            method, body: JSON.stringify(body),
+            headers: { cookie: '__Host-tempo-account=' + id, origin: requestOrigin },
+        },
+    );
+    const preferences = { focus: 25, shortBreak: 5, longBreak: 15, cycleCount: 4, dailyGoal: 90, digital: false };
+    assert.equal((await request('')).status, 401);
+    assert.equal((await request(unconsented)).status, 403);
+    assert.deepEqual(await (await request(valid)).json(), { preferences: null, revision: 0 });
+    assert.equal((await request(valid, 'PUT', { preferences, revision: 0 }, 'https://other.invalid')).status, 403);
+    assert.equal((await request(valid, 'PUT', { preferences: { ...preferences, focus: -1 }, revision: 0 })).status, 400);
+    assert.deepEqual(await (await request(valid, 'PUT', { preferences: { ...preferences, completed: 8 }, revision: 0 })).json(), { preferences, revision: 1 });
+    assert.equal((await request(valid, 'PUT', { preferences, revision: 0 })).status, 409);
+    assert.deepEqual(await (await request(valid)).json(), { preferences, revision: 1 });
+    assert.equal((await request(valid, 'DELETE', { revision: 1 })).status, 200);
+    assert.deepEqual(await (await request(valid)).json(), { preferences: null, revision: 0 });
+});

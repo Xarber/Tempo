@@ -54,17 +54,34 @@ export default function AccountPanel({ store }: { store: TempoStore }) {
             url.searchParams.delete('account');
             history.replaceState(history.state, '', url.href);
         }
-        void Promise.all([
-            loadComponent(),
-            fetch('/api/account/session', { cache: 'no-store', signal: controller.signal }),
-        ]).then(async ([, response]) => {
-            if (!response.ok) throw new Error();
-            const data = await response.json() as AccountSession;
-            if (!controller.signal.aborted) setSession(data);
-        }).catch(() => {
-            if (!controller.signal.aborted) setNotice('X-Center ID is unavailable right now.');
-        });
-        return () => controller.abort();
+        const refresh = () => {
+            void Promise.all([
+                loadComponent(),
+                fetch('/api/account/session', {
+                    cache: 'no-store',
+                    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+                }),
+            ]).then(async ([, response]) => {
+                if (!response.ok) throw new Error();
+                const data = await response.json() as AccountSession;
+                if (data.account !== null && (typeof data.account?.name !== 'string' ||
+                    typeof data.account.username !== 'string')) throw new Error();
+                if (!controller.signal.aborted) setSession((current) =>
+                    JSON.stringify(current) === JSON.stringify(data) ? current : data,
+                );
+            }).catch(() => {
+                if (!controller.signal.aborted) setNotice('X-Center ID is unavailable right now.');
+            });
+        };
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') refresh();
+        };
+        refresh();
+        document.addEventListener('visibilitychange', onVisible);
+        return () => {
+            controller.abort();
+            document.removeEventListener('visibilitychange', onVisible);
+        };
     }, [attempt]);
 
     useEffect(() => {
