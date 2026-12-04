@@ -76,3 +76,25 @@ run](https://github.com/Xarber/Tempo/actions/runs/47333538973) passed, including
 the mocked callback, replay, refresh, sign-out and storage lifecycle tests.
 A real passkey assertion, provider-issued token exchange and live renewal
 remain unverified. Mobile sign-in and settings sync are separate pending work.
+
+## 2026-12-04 official Account Overview update
+
+Web and the Tempo account service are live on `46bf854fa5bdedfe62b8e6d9ddbc4677789341ff`.
+Both previous release targets at `b16f16c` are retained. The staged web and
+service sources were checksum-compared. Nginx configuration and service health
+passed. The first verification rolled back both targets because an assertion
+expected the old card's heading role. The corrected browser test verifies the
+official custom element. The same candidate then passed after redeployment.
+
+Public Chrome verified the SDK sign-in button, provider passkey page, S256
+callback and Stay signed in scope. It also verified onboarding, production
+Settings, and offline reload. The signed-out preferences endpoint returned 401.
+A separate Chrome run against the matching export with synthetic provider
+responses verified the full name, username, photo, Manage account & data and
+the nested Sync settings save and restore flow. Automated account tests cover
+private records, stale revision rejection and consent bound to the existing
+account. [Quality workflow](https://github.com/Xarber/Tempo/actions/runs/47334787472).
+
+Real passkey completion, live photo retrieval, and an authenticated X-Center ID
+settings round trip remain open. Session history, projects and tasks are still
+stored on the device.

@@ -144,3 +144,58 @@ test('preferences require consent and stay private with provider-managed revisio
     assert.equal((await request(valid, 'DELETE', { revision: 1 })).status, 200);
     assert.deepEqual(await (await request(valid)).json(), { preferences: null, revision: 0 });
 });
+
+test('additional consent cannot replace the signed-in account', async (t) => {
+    const store = openStore(':memory:', randomBytes(32));
+    const sessionId = 'c'.repeat(43);
+    const expires = Date.now() + 120_000;
+    store.insert(sessionId, { subject: 'first', accessToken: 'existing', accessExpires: expires }, expires);
+    let account = 'second';
+    const server = accountServer({
+        origin,
+        store,
+        provider: async (sync) => {
+            assert.equal(sync, true);
+            return {
+                begin: async () => ({
+                    url: 'https://id.xcenter.it/authorize',
+                    transaction: {state: 'bound-sync', expiresAt: expires},
+                }),
+                complete: async () => ({
+                    tokens: {
+                        access_token: 'consented-token',
+                        expires_in: 600,
+                        scope: 'openid profile app_data',
+                        claims: () => ({iss: 'https://id.xcenter.it', sub: account}),
+                    },
+                    identity: {sub: account},
+                }),
+            };
+        },
+    }).listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => new Promise((resolve) => server.close(() => {
+        store.close();
+        resolve();
+    })));
+    const root = `http://127.0.0.1:${server.address().port}`;
+    async function consent() {
+        const sessionCookie = '__Host-tempo-account=' + sessionId;
+        const start = await fetch(root + '/api/account/start-sync', {
+            method: 'POST', redirect: 'manual', headers: {origin, cookie: sessionCookie},
+        });
+        assert.equal(new URL(start.headers.get('location')).origin, 'https://id.xcenter.it');
+        const transactionCookie = start.headers.getSetCookie()[0].split(';')[0];
+        return fetch(root + callback + '?state=bound-sync&code=test', {
+            redirect: 'manual', headers: {cookie: sessionCookie + '; ' + transactionCookie},
+        });
+    }
+    assert.match((await consent()).headers.get('location'), /account=retry/);
+    assert.equal(store.read(sessionId).subject, 'first');
+    account = 'first';
+    const granted = await consent();
+    const [sessionCookie] = granted.headers.getSetCookie().filter((value) => value.startsWith('__Host-tempo-account='));
+    const nextId = sessionCookie.split(';')[0].split('=')[1];
+    assert.equal(store.read(nextId).sync, true);
+    assert.equal(store.read(sessionId), undefined);
+});

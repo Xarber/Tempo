@@ -6,7 +6,7 @@ Future service must use authenticated devices, secure credential storage, idempo
 
 ## X-Center ID settings sync
 
-The planned integration is opt-in. The timer, local storage, and exports remain
+Web settings sync is opt-in. The timer, local storage, and exports remain
 available without an account. Tempo needs the same account on different devices
 to retrieve that person's private preferences. It does not need to administer the
 account, read other apps' data, or share Tempo records with other users.
@@ -38,7 +38,7 @@ not by themselves provide a timer coordinator with authoritative transitions,
 idempotent commands and unique history. Running-session controls remain pending
 a design and verified service guarantees for those operations.
 
-## Account Overview development checkpoint
+## Web Account Overview
 
 The official X-Center ID web component is bundled from SDK Git revision
 `57c4930abe34003dfb74923ec823ef6245a985ce` (web package 0.8.0). Its Manage
@@ -53,6 +53,11 @@ The new manual controls request `app_data` separately. After consent, they
 check, save, apply or remove the selected timer preferences in the private
 X-Center ID `preferences/timer` record. Writes enforce the provider revision.
 Local history, projects, tasks and session progress are outside this first
-sync slice. This implementation has passed type checking and the existing
-account tests. Signed-in browser and provider-backed sync verification,
-and deployment of the new panel, are still pending.
+sync slice. Tests verify revision conflicts, consent, account binding, and local restore
+with a synthetic account and cloud record. A real provider sign-in and
+provider-backed settings round trip still require an account holder.
+
+An optional full-workspace backup would use the provider's private app files
+with resumable transfers instead of a single settings record. The existing
+Tempo archive validator and ID-preserving merge are the restore entry points.
+A backup is separate from ongoing synchronization or active session control.

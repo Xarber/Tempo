@@ -12,12 +12,12 @@ Scope comes from the request to verify builds, repair discovered failures and ap
 | TEMPO-006 | 6 | High | Finish release validation and operations compliance | Queued | Sections 40–50. Add measurable runtime gates, screenshot review and evidence automation. Publication requires authorized channels and eligible artifacts. |
 | TEMPO-007 | 7 | High | Verify simulator and physical-device runtime | Blocked | This Mac lacks a working Xcode Simulator installation. Device tests require suitable hardware and signed packages. |
 | TEMPO-008 | 8 | High | Remediate the dependency audit findings | Implemented | Expo 58 and React Native 0.88 dependency alignment, TypeScript and six web tests pass. npm audit passes the high gate. Three moderate findings remain in the Expo build fingerprint dependency chain. Production and local Chrome passed on the SDK 58 build. Native packaging and runtime evidence remain pending. |
-| TEMPO-009 | 9 | High | Add optional X-Center ID settings sync, as requested | Queued | Use private `app_data` and request `offline_access` (Stay signed in). Live discovery and signed-out checks passed. The owner confirmed the registered HTTPS callback. TEMPO-013 adds web sign-in first. Continue safe implementation and verify the live flow once access is available. Verify consent, a settings round trip, offline reconciliation and sign-out, including a real FIDO2 key. |
+| TEMPO-009 | 9 | High | Add optional X-Center ID settings sync, as requested | Implemented | Manual preference save, restore and delete are deployed with TEMPO-014. Provider-backed round trip, offline reconciliation and real passkey or FIDO2 completion remain. |
 | TEMPO-010 | 10 | Normal | Assess optional running-session sync via X-Center ID | Queued | Depends on TEMPO-009’s integration assessment. Check whether the service supports authoritative versioned timer updates, idempotent commands, offline conflict recovery and a single history record across devices. Record the feasibility decision before implementing cross-device controls. |
 | TEMPO-011 | 11 | High | Verify X-Center ID accounts API for Tempo | Verified | Live discovery advertises app data, account scopes and refresh grants. Signed-out UserInfo returned 401 and the three account administration routes returned 403. Authenticated checks remain under TEMPO-009. |
 | TEMPO-012 | 12 | High | Deploy the verified Tempo web update to X-Center | Verified | Public commit `346bd53`, with HTTPS routes, Chrome onboarding, settings and offline reload verified. Rollback `ccb8fd3` retained. See [deployment evidence](reports/XCENTER_DEPLOYMENT.md). |
 | TEMPO-013 | 13 | High | Add X-Center ID sign-in in web Settings | Implemented | User prioritized sign-in and confirmed /api/account/callback. Live at `b16f16c`. Production Chrome reached issuer passkey sign-in with S256 and offline_access. Callback completion with a real account, live renewal and real FIDO2 remain unverified. See [deployment evidence](reports/XCENTER_DEPLOYMENT.md). |
-| TEMPO-014 | 14 | High | Replace the web sign-in panel with the official Account Overview and open sync settings there | Implemented | User requested name, surname, username, picture and X-Center ID data storage. Official SDK web component is integrated, with live UserInfo, authenticated photo proxy and a slotted sync settings disclosure. Explicit timer-preference save, restore and delete target a private provider record with revision checks. TypeScript and existing account tests passed. Dedicated sync and signed-in UI tests, staging and deployment remain. Broader workspace data sync remains open. |
+| TEMPO-014 | 14 | High | Replace the web sign-in panel with the official Account Overview and open sync settings there | Implemented | Web and API deployed at `46bf854` together. Signed-out production Chrome reached passkey login and verified offline reload. Synthetic signed-in Chrome verified profile, avatar, nested sync controls, restore and save. Live provider-backed sign-in and sync still need account-holder verification. |
 
 
 Production serves the Expo 58 web build documented in [deployment evidence](reports/XCENTER_DEPLOYMENT.md).
@@ -26,3 +26,11 @@ Resumed on 2026-12-01. The user asked to ignore weekly usage for this assignment
 
 
 On 2026-12-04 the five-hour usage window reached 0% remaining (reset 18:13 CET). Checkpointed TEMPO-014 before building or changing production. Next run dedicated sync/consent tests with a mock record store and browser-test the signed-in SDK component, including profile and avatar. Then build and stage the web export and account service together. Verify the production account entry, sync controls and offline timer with rollback retained. A real passkey completion and provider-backed sync round trip still need verification.
+
+
+On 2026-12-04 the five-hour usage allowance became available and TEMPO-014
+resumed. Production and rollback targets are recorded in the deployment report.
+Next verify with an account holder: complete X-Center ID sign-in, confirm
+the live profile, grant private app data from Sync settings, and save and
+restore a test settings record. Full workspace backup or sync remains separate
+from the deployed timer preferences.
