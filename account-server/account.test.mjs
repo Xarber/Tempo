@@ -33,6 +33,7 @@ test('requires a same-origin start, binds callback to its browser and consumes i
                 identity: {sub: 'person-a', preferred_username: 'Tempo test'},
             };
         },
+        userInfo: async () => ({ sub: 'person-a', preferred_username: 'tempo-test', given_name: 'Tempo', family_name: 'Example' }),
         refresh: async () => {
             refreshes++;
             return { access_token: 'new-access', expires_in: 600, refresh_token: 'new-refresh' };
@@ -65,7 +66,7 @@ test('requires a same-origin start, binds callback to its browser and consumes i
     const replies = await Promise.all([request(status, 'GET', signedIn), request(status, 'GET', signedIn)]);
     for (const response of replies) {
         assert.equal(response.headers.get('cache-control'), 'no-store');
-        assert.deepEqual(await response.json(), {account: {name: 'Tempo test'}});
+        assert.deepEqual(await response.json(), {account: {givenName: 'Tempo', surname: 'Example', name: 'Tempo Example', username: 'tempo-test'}, sync: false});
     }
     assert.equal(refreshes, 1);
     assert.equal((await request(logout, 'POST', {...signedIn, origin})).status, 303);

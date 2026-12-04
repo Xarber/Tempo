@@ -194,7 +194,7 @@ export default function Workspace({
                             subtitle="A focus practice that fits you."
                         />
                         <div className="settings-grid">
-                            {process.env.EXPO_PUBLIC_TEMPO_ACCOUNT === 'enabled' && !qa && <AccountPanel />}
+                            {process.env.EXPO_PUBLIC_TEMPO_ACCOUNT === 'enabled' && !qa && <AccountPanel store={store} />}
                             <section className="panel">
                                 <h2>
                                     <Icon name="focus" /> Focus & breaks

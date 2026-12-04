@@ -9,18 +9,18 @@ const { clientId, clientSecret, storageKey } = JSON.parse(readFileSync('/run/tem
 if (!clientId || !clientSecret || !storageKey) throw new Error('Missing account configuration');
 process.umask(0o077);
 const store = openStore('/data/accounts.sqlite', Buffer.from(storageKey, 'base64url'));
-let connection;
-function provider() {
-    connection ??= createXCenterOIDC({
+const connections = new Map();
+function provider(sync = false) {
+    if (!connections.has(sync)) connections.set(sync, createXCenterOIDC({
         file: false,
         clientId,
         clientSecret,
         redirectUri: origin + '/api/account/callback',
-        scopes: ['openid', 'profile', 'offline_access'],
+        scopes: ['openid', 'profile', 'offline_access', ...(sync ? ['app_data'] : [])],
     }).catch((error) => {
-        connection = undefined;
+        connections.delete(sync);
         throw error;
-    });
-    return connection;
+    }));
+    return connections.get(sync);
 }
-accountServer({ origin, provider, store }).listen(8080, '0.0.0.0');
+accountServer({ origin, provider, store, clientId }).listen(8080, '0.0.0.0');

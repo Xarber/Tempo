@@ -37,3 +37,22 @@ Private record revisions can prevent lost updates to a settings record. They do
 not by themselves provide a timer coordinator with authoritative transitions,
 idempotent commands and unique history. Running-session controls remain pending
 a design and verified service guarantees for those operations.
+
+## Account Overview development checkpoint
+
+The official X-Center ID web component is bundled from SDK Git revision
+`57c4930abe34003dfb74923ec823ef6245a985ce` (web package 0.8.0). Its Manage
+account & data dialog contains Tempo’s Sync settings. Tempo requests
+`openid profile offline_access` for sign-in and checks live UserInfo before
+returning name, surname, username and a same-origin protected photo URL.
+The provider remains the profile source. Only session credentials are
+persisted by Tempo. The photo proxy accepts bounded JPEG responses from
+the configured issuer and never sends its bearer token to the browser.
+
+The new manual controls request `app_data` separately. After consent, they
+check, save, apply or remove the selected timer preferences in the private
+X-Center ID `preferences/timer` record. Writes enforce the provider revision.
+Local history, projects, tasks and session progress are outside this first
+sync slice. This implementation has passed type checking and the existing
+account tests. Signed-in browser and provider-backed sync verification,
+and deployment of the new panel, are still pending.
