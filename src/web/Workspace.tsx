@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import AccountPanel from './AccountPanel';
 import { useEffect, useState, type MouseEvent } from 'react';
 import {
     active,
@@ -193,6 +194,7 @@ export default function Workspace({
                             subtitle="A focus practice that fits you."
                         />
                         <div className="settings-grid">
+                            {process.env.EXPO_PUBLIC_TEMPO_ACCOUNT === 'enabled' && !qa && <AccountPanel />}
                             <section className="panel">
                                 <h2>
                                     <Icon name="focus" /> Focus & breaks

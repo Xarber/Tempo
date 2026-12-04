@@ -27,6 +27,9 @@ jobs:
       - run: pip install jsonschema==4.25.1
       - run: python scripts/validate-uads.py
       - run: npm ci
+      - run: npm ci --prefix account-server
+      - run: npm --prefix account-server test
+      - run: npm audit --prefix account-server --audit-level=high
       - run: npm run typecheck
       - run: node --experimental-test-coverage --test Tests/WebTests/*.test.mjs
       - run: python -m unittest discover -s Tests/BrowserTests -p 'test_*.py'

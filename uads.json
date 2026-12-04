@@ -7,12 +7,14 @@
     "profiles": [
       "mobile-app",
       "desktop-app",
-      "web-app"
+      "web-app",
+      "backend-service"
     ],
     "frameworks": [
       "SwiftUI",
       "Expo SDK 58",
-      "React Native"
+      "React Native",
+      "Node.js account service"
     ],
     "platforms": [
       "macos",
@@ -29,7 +31,7 @@
     "sampleData": "partial",
     "developerOptions": "partial",
     "ideas": "partial",
-    "backend": "not-applicable"
+    "backend": "partial"
   },
   "distribution": {
     "web": "https://tempo.xcenter.it",
@@ -239,9 +241,10 @@
     },
     "UADS-TEMPO-038": {
       "applicability": "conditional",
-      "state": "not-applicable",
-      "evidence": [],
-      "reason": "Tempo stores user data locally; the static web deployment has no API, authentication, or sync endpoint."
+      "state": "pending",
+      "evidence": [
+        "docs/DEPLOYMENT.md"
+      ]
     },
     "UADS-TEMPO-039": {
       "applicability": "required",

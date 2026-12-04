@@ -1,0 +1,11 @@
+{
+  "name": "tempo-account",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {"test": "node --test account.test.mjs"},
+  "dependencies": {
+    "@xcenter-id/client": "file:vendor/xcenter-id-client-0.7.0.tgz",
+    "@xcenter-id/server": "file:vendor/xcenter-id-server-0.7.0.tgz"
+  }
+}
