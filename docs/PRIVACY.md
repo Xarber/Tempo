@@ -1,9 +1,15 @@
 # Privacy
 
-Local-only by default and in this build. No analytics telemetry, trackers, ad SDKs, account, hidden application monitoring, window title collection, keystroke logging or screen capture. Optional app reminders inspect foreground bundle IDs transiently after opt-in; do not store activation history.
+Tempo keeps the timer and productivity records local by default. No analytics telemetry, trackers, ad SDKs, hidden application monitoring, window title collection, keystroke logging or screen capture. Optional app reminders inspect foreground bundle IDs transiently after opt-in; do not store activation history.
 
 SQLite has restricted local permissions and no application encryption. Operating-system user access controls and optional FileVault protect disk access. Optional browser integration shares only configured domains, opaque session ID and short expiry with a user-installed local extension. It does not transmit private task names or activity records.
 
-Files exported by the user contain private data and should be stored securely. No E2EE claim is made. There are no server retention or account deletion mechanisms because no service exists.
+Files exported by the user contain private data and should be stored securely. No E2EE claim is made. Optional X-Center ID sign-in processes a provider subject, display name and
+renewal credential on Tempo’s X-Center backend. The browser receives a secure
+session cookie. Sign-out immediately removes the Tempo session. Sessions expire
+after the access token lifetime or, with Stay signed in, after 14 days idle.
+Expired records are pruned on service traffic. Provider credentials and the
+linked-app grant can be managed at X-Center ID. No focus history, project data
+or timer settings are uploaded by sign-in.
 
 Session deletion is recoverable soft deletion. Permanent deletion, project deletion, whole-history clearing and encrypted export are not implemented; do not claim a UI control exists for them. Developer diagnostics avoid intentions, tokens and activity logs. Developer Ideas stay local until deliberate export.

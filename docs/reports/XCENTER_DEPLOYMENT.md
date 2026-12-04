@@ -51,3 +51,28 @@ policy tests and seven native-host Python tests passed. The audit passed the
 high-severity gate and reported three moderate findings in Expo's fingerprint
 dependency chain. Native SDK 58 packages, physical-device behavior, installed
 PWA behavior and X-Center ID sign-in were outside this deployment verification.
+
+## 2026-12-04 X-Center ID sign-in
+
+Web and the dedicated account service are deployed at commit
+`b16f16cae7fb811607140ce0f64dbfd1a60f3c9a`. The service is bound to the appliance
+loopback interface. Docker depends on the existing shared-storage target. The
+database and protected credential file are stored on their shared mounts.
+The preceding static release `346bd53` and Tempo's pre-account Nginx file were
+retained for rollback.
+
+Chrome clicked **Sign in with X-Center ID** in Settings and reached the issuer's
+passkey screen. The outgoing redirect used the verified HTTPS callback,
+state, nonce, S256 PKCE and consent with `offline_access`. The first smoke
+assertion incorrectly expected the provider to remain on its authorization
+URL after forwarding to its sign-in page. The automatic rollback worked.
+The corrected smoke inspects the actual 303 response before checking the
+provider sign-in screen. The exact same candidate then passed after redeploy.
+
+Live signed-out status and service health returned 200. Cross-origin login
+returned 403 and an anonymous callback returned safely to Settings. The
+general onboarding and offline workspace smoke passed. The [quality
+run](https://github.com/Xarber/Tempo/actions/runs/47333538973) passed, including
+the mocked callback, replay, refresh, sign-out and storage lifecycle tests.
+A real passkey assertion, provider-issued token exchange and live renewal
+remain unverified. Mobile sign-in and settings sync are separate pending work.
